@@ -163,6 +163,15 @@ table.hist td.num { font-family: var(--font-code); font-variant-numeric: tabular
 .point ul { margin: 0; padding-left: 1.2em; }
 .trap { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line)); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
 .trap b { color: var(--warn); }
+details.easy { background: var(--marker-soft); border: 1px solid color-mix(in srgb, var(--marker) 45%, var(--line)); border-radius: 10px; }
+details.easy summary { cursor: pointer; list-style: none; padding: 9px 14px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+details.easy summary::-webkit-details-marker { display: none; }
+details.easy summary::before { content: "▸"; font-size: 12px; transition: transform .15s; }
+details.easy[open] summary::before { transform: rotate(90deg); }
+details.easy summary span { font-size: 11px; font-weight: 400; color: var(--muted); }
+.easy-body { padding: 0 16px 14px; display: grid; gap: 8px; font-size: 15px; line-height: 1.9; min-width: 0; }
+.easy-body p { margin: 0; }
+.easy-body ul, .easy-body ol { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; }
 pre { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-family: var(--font-code); font-size: 13.5px; line-height: 1.6; tab-size: 4; font-variant-ligatures: none; }
 pre .c { color: var(--code-dim); }
 pre .p { color: var(--marker); }
@@ -1103,6 +1112,266 @@ const MOCK_MIX = { 1: 2, 2: 2, 3: 2, 4: 2, 5: 4, 6: 5, 7: 7, 8: 2, 9: 2, 10: 4, 
 const MOCK_MIN = 60, PASS_RATE = 0.7, UNIT_PASS = 0.8;
 const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
+/* ============================================================
+   やさしく解説（中学生向け）：EASY[単元id][要点の番号] = { t: 本文HTML, code: 例 }
+   ============================================================ */
+const H = String.raw;
+const EASY = {
+1: [
+  { t: H`<p>プログラムを動かす方法は大きく2つあります。英語の本を読むときにたとえると、<b>コンパイル型</b>は「本を全部日本語に翻訳してから読む」方法、<b>インタープリタ型</b>は「通訳の人がとなりで1文ずつ訳してくれる」方法です。Pythonは通訳型なので、書いたらすぐ試せます。</p>
+<ul><li><b>インデント</b>は作文の段落の字下げと同じです。字下げした部分が「ひとまとまり」になります。</li>
+<li><b>型宣言が不要</b>とは、箱に「数字専用」のようなラベルを貼らなくても、何でも入れられるということです。</li>
+<li>名前はヘビではなく、イギリスのお笑い番組から取られました。</li></ul>` },
+  { t: H`<p>対話モードは<b>Pythonとのチャット</b>です。1行書いてEnterを押すと、すぐに返事が来ます。</p>
+<ul><li><code class='i'>>>></code> は「どうぞ話してください」の合図です。</li>
+<li><code class='i'>...</code> は「話の続きをどうぞ」の合図です。for文のように何行も続くときに出ます。</li>
+<li>チャットを終わるときは <code class='i'>quit()</code> と入力します。</li></ul>` },
+  { t: H`<p>オプションは、Pythonを起動するときに付ける<b>追加の注文</b>です。英語の頭文字で覚えると楽です。</p>
+<ul><li><code class='i'>-c</code>（command）… 一言だけ頼んで、すぐ終わる</li>
+<li><code class='i'>-m</code>（module）… 道具箱（モジュール）の名前で呼び出す</li>
+<li><code class='i'>-i</code>（interactive）… プログラムが終わってもチャットを続ける。変数の中身を後から確かめられる</li></ul>` },
+  { t: H`<p><code class='i'>sys.argv</code> は、プログラムに<b>渡されたメモのリスト</b>です。0番目には必ず「自分の名前」が入ります。テストの答案の一番上に自分の名前を書くのと同じです。</p>
+<p>名前のところに入るものは起動のしかたで変わります。<code class='i'>-c</code> で起動したら <code class='i'>'-c'</code>、何も指定しなければ空っぽの <code class='i'>''</code> です。</p>`,
+    code: H`$ python3 hello.py りんご みかん
+# sys.argv → ['hello.py', 'りんご', 'みかん']
+#              0番目       1番目     2番目` },
+  { t: H`<p>コンピュータは数字しか分かりません。そこで「あ＝12354番」のように<b>文字を数字に置き換える表</b>を使います。これがエンコーディングです。</p>
+<p><b>UTF-8</b> は世界中の文字が入った表で、Pythonは最初からこれを使います。別の表を使うときは、手紙の1行目に「英語で書きます」と断るように、ファイルの1行目に宣言します。</p>
+<p>ただし1行目に <code class='i'>#!</code>（シェバン）がある場合は、そちらが1行目の席を取るので、宣言は2行目に書きます。シェバンは「このファイルをどのプログラムで開くか」の指示です。</p>` },
+],
+2: [
+  { t: H`<p>アメを人に分ける場面で考えます。</p>
+<ul><li><code class='i'>/</code> は普通の割り算です。答えは<b>いつも小数</b>になり、割り切れても <code class='i'>2.0</code> と表示されます。</li>
+<li><code class='i'>//</code> は「1人何個もらえるか」です。17個を3人で分けると1人<b>5個</b>です。</li>
+<li><code class='i'>%</code> は「あまり」です。17個を3人で分けると<b>2個</b>あまります。</li></ul>
+<p>マイナスのときは、数直線で考えます。<code class='i'>-7 // 2</code> は -3.5 ですが、<code class='i'>//</code> は<b>数直線の左（小さい方）</b>へ切り捨てるので -4 です。-3 にはなりません。</p>`,
+    code: H`数直線:  -5   -4   -3.5   -3   -2
+                ↑ ここへ切り捨て` },
+  { t: H`<p><code class='i'>**</code> は「何回かけるか」です。<code class='i'>2 ** 3</code> は 2×2×2 で 8 です。</p>
+<ul><li><code class='i'>-3 ** 2</code> は、先に 3 ** 2 = 9 を計算して、<b>最後にマイナスを付ける</b>ので -9 です。(-3)×(-3) にはなりません。</li>
+<li><code class='i'>2 ** 3 ** 2</code> のように重なったら、<b>右（上）から</b>計算します。数学で指数の上に指数が乗っているときと同じで、3 ** 2 = 9、2 ** 9 = 512 です。</li></ul>` },
+  { t: H`<p><b>int</b> は整数（1, 2, 3）、<b>float</b> は小数（1.5, 2.0）のことです。</p>
+<p>整数と小数をまぜて計算すると、答えは小数になります。小数のほうが細かく表せるので、そちらに合わせるイメージです。たとえば <code class='i'>4 * 3.75 - 1</code> は <code class='i'>14.0</code> です。</p>
+<p>複素数は高校で習う数です。試験では「虚数部には <code class='i'>j</code> を付ける」とだけ覚えれば十分です。</p>` },
+  { t: H`<p><code class='i'>_</code> は電卓の<b>「ANS」ボタン</b>（前の答え）と同じです。対話モードで最後に表示された答えを覚えています。</p>
+<p>前の答えを使って続けて計算したいときに便利です。ただし使えるのは<b>対話モードだけ</b>で、ファイルに書いたプログラムでは使えません。</p>` },
+  { t: H`<p>プログラムの <code class='i'>=</code> は「等しい」ではなく、<b>「右のものを左の箱に入れる」</b>という意味です。だから <code class='i'>x = x + 1</code>（xに1を足して、またxに入れる）という書き方ができます。</p>
+<p>まだ作っていない箱を使おうとすると、Pythonは「そんな名前の箱はありません」と言います。これが <code class='i'>NameError</code> です。</p>` },
+],
+3: [
+  { t: H`<p>文字列は <code class='i'>' '</code> でも <code class='i'>" "</code> でも囲めます。中に <code class='i'>'</code> を入れたいときは <code class='i'>" "</code> で囲むと楽です。</p>
+<p><code class='i'>\</code>（バックスラッシュ）は<b>「次の文字は特別な意味です」という合図</b>です。<code class='i'>\n</code> は「ここで改行」の意味になります。</p>
+<p>困るのはWindowsのフォルダ名 <code class='i'>C:\name</code> です。<code class='i'>\n</code> の部分が改行になってしまいます。そこで先頭に <code class='i'>r</code> を付けると、<b>合図を無視して書いたとおりに</b>扱ってくれます。r は raw（生のまま）の頭文字です。</p>` },
+  { t: H`<ul><li><code class='i'>+</code> は<b>くっつける</b>（のりで貼る）</li>
+<li><code class='i'>*</code> は<b>コピーして並べる</b>（<code class='i'>'un' * 3</code> → <code class='i'>'ununun'</code>）</li></ul>
+<p><code class='i'>'Py' 'thon'</code> のように並べるだけでくっつくのは、<b>直接書いた文字どうし</b>だけです。変数が混ざると使えないので、そのときは <code class='i'>+</code> を使います。</p>` },
+  { t: H`<p>文字列の1文字ずつに番号が付いています。番号は<b>0から</b>数えます。マンションの部屋番号が0号室から始まる、と考えると覚えやすいです。</p>
+<p>マイナスの番号は<b>後ろから</b>数えます。<code class='i'>-1</code> が一番最後の文字です。</p>
+<p>ない番号（6文字なのに42番など）を指定すると、「その部屋はありません」と言われます（IndexError）。</p>` },
+  { t: H`<p>スライスは<b>定規の目盛り</b>で考えます。上の図の数字は、文字と文字の<b>間の線</b>に付いた目盛りです。</p>
+<p><code class='i'>word[0:2]</code> は「目盛り0から目盛り2までを切り取る」なので、間にある P と y の2文字です。だから<b>始まりの番号は入り、終わりの番号は入らない</b>ことになります。</p>
+<p>スライスは「ここからここまで切って」というお願いなので、42 のように長すぎる目盛りを言っても、ある分だけ切ってくれます。エラーにはなりません。</p>` },
+  { t: H`<p>文字列は<b>印刷された紙</b>のようなものです。1文字だけ消して書き直すことはできません（TypeError）。</p>
+<p>変えたいときは、必要な部分を切り取って新しい紙に貼り直します。<code class='i'>'J' + word[1:]</code> は「Jと、2文字目以降を貼り合わせた新しい文字列」です。</p>` },
+],
+4: [
+  { t: H`<p>リストは<b>番号付きの箱が並んだ棚</b>です。番号の付け方やスライスは文字列と同じです。</p>
+<p>文字列との大きな違いは、<b>中身を入れ替えられる</b>ことです。文字列が印刷した紙なら、リストは鉛筆で書いたメモです。<code class='i'>cubes[3] = 64</code> のように、3番の箱の中身だけを入れ替えられます。</p>` },
+  { t: H`<p><code class='i'>b = a</code> は、<b>同じ棚に別のあだ名を付けただけ</b>です。太郎くんを「たろちゃん」と呼んでも同じ人なので、たろちゃんが髪を切れば太郎くんの髪も短くなります。だから b に追加すると a も変わります。</p>
+<p><code class='i'>a[:]</code> は、<b>棚をもう1つ作って中身を写したもの</b>です。双子のようなもので、片方を変えてももう片方は変わりません。</p>` },
+  { t: H`<p>スライスに代入すると、<b>棚の一部をまとめて入れ替え</b>られます。</p>
+<p>3つの箱を空っぽの <code class='i'>[]</code> と入れ替えると、その3つが消えたことになります。<code class='i'>letters[:] = []</code> は「全部を空と入れ替える」なので、棚が空になります。</p>` },
+  { t: H`<p>棚の箱の中に、さらに小さな棚を入れることができます。</p>
+<p><code class='i'>x[1][0]</code> は住所の「1丁目0番地」のように読みます。まず <code class='i'>x[1]</code> で2番目の棚 <code class='i'>[1, 2, 3]</code> を選び、その中の <code class='i'>[0]</code> で最初の箱 1 を取り出します。</p>` },
+  { t: H`<p>フィボナッチ数列は<b>「前の2つを足して次の数を作る」</b>数の並びです。0, 1, 1, 2, 3, 5, 8, … と続きます。</p>
+<p><code class='i'>a, b = b, a + b</code> は、<b>右側を全部計算してから、左の2つに同時に入れます</b>。もし <code class='i'>a = b</code> と <code class='i'>b = a + b</code> を2行に分けると、先に a が変わってしまい、正しく計算できません。</p>
+<p><code class='i'>print(a, end=',')</code> は、表示したあと改行する代わりに <code class='i'>,</code> を付ける、という意味です。</p>` },
+],
+5: [
+  { t: H`<p><code class='i'>if</code> は「もし〜なら」、<code class='i'>elif</code> は「そうじゃなくて、もし〜なら」、<code class='i'>else</code> は「どれでもなければ」です。</p>
+<p>大事なのは、<b>上から順番に調べて、最初に当てはまった1つだけ</b>を実行することです。テストの点数で成績を付けるとき、80点以上ならA、そうでなく60点以上ならB、と上から順に見ていくのと同じです。</p>`,
+    code: H`score = 85
+if score >= 80:
+    print('A')     # ここだけ実行される
+elif score >= 60:
+    print('B')     # 85は60以上だが、もう決まったので見ない
+else:
+    print('C')` },
+  { t: H`<p><code class='i'>for</code> は「中身を<b>1つずつ取り出して、同じことをくり返す</b>」命令です。</p>
+<p><code class='i'>range()</code> は<b>番号札を作る機械</b>です。</p>
+<ul><li><code class='i'>range(5)</code> → 0から始めて5枚：0, 1, 2, 3, 4（<b>5は入らない</b>）</li>
+<li><code class='i'>range(5, 10)</code> → 5から10の手前まで</li>
+<li><code class='i'>range(0, 10, 3)</code> → 3つ飛ばし</li>
+<li>刻みがマイナスなら<b>カウントダウン</b>になります</li></ul>` },
+  { t: H`<ul><li><code class='i'>break</code> は<b>途中で帰る</b>。ループを完全にやめます。</li>
+<li><code class='i'>continue</code> は<b>今回だけスキップ</b>。次の回から続けます。</li>
+<li>ループの <code class='i'>else</code> は<b>最後までやり遂げたときのごほうび</b>です。break で途中で帰った場合はもらえません。</li></ul>
+<p>素数の例では、「割り切れる数」を探して、見つかったら break します。最後まで見つからなかったときだけ else が動いて「素数」と表示されます。</p>` },
+  { t: H`<p><code class='i'>pass</code> は「何もしない」という文です。</p>
+<p>Pythonでは、if や def のあとに何も書かないとエラーになります。白紙の答案を出すと怒られるようなものです。そこで「ここは後で書きます」の印として <code class='i'>pass</code> と書いておきます。</p>` },
+  { t: H`<p><code class='i'>match</code> は<b>郵便物の仕分け</b>のようなものです。値を見て、合う箱（case）に入れます。</p>
+<ul><li><code class='i'>case 400:</code> … 400ならここ</li>
+<li><code class='i'>case 401 | 403 | 404:</code> … <code class='i'>|</code> は「または」。どれかならここ</li>
+<li><code class='i'>case _:</code> … <code class='i'>_</code> は<b>「その他」</b>の箱。どこにも合わなかったものが入る</li></ul>` },
+],
+6: [
+  { t: H`<p>関数は<b>料理のレシピ</b>です。<code class='i'>def</code> で作り方を書いておけば、名前を呼ぶだけで何度でも作れます。</p>
+<ul><li>引数（かっこの中）は<b>材料</b>です。</li>
+<li><code class='i'>return</code> は<b>できた料理を渡す</b>ことです。return を書かないと何も渡さないので、<code class='i'>None</code>（何もない）が返ります。</li>
+<li>最初に書く <code class='i'>"""説明"""</code>（docstring）は、レシピの一番上に書く説明文です。</li></ul>` },
+  { t: H`<p>デフォルト引数は、材料を言われなかったときに使う<b>「いつもの材料」</b>です。ここで大事なのは、いつもの材料は<b>レシピを書いた日に1回だけ用意される</b>ことです。</p>
+<ul><li><code class='i'>i = 5</code> の例：レシピを書いた時点で 5 を用意したので、あとで i を 6 にしても 5 のままです。</li>
+<li><code class='i'>L=[]</code> の例：「いつものお皿」が<b>1枚しかなく、洗わずに使い回している</b>状態です。だから前に盛った料理が残っていて、[1, 2, 3] とたまっていきます。</li></ul>
+<p>毎回新しいお皿を使いたいときは、デフォルトを <code class='i'>None</code> にして、関数の中で <code class='i'>[]</code> を作ります。</p>` },
+  { t: H`<p>引数は、名前を付けて渡すこともできます（キーワード引数）。名前を付ければ順番は自由です。</p>
+<p>ルールは1つで、<b>名前なしを先に、名前ありを後に</b>書きます。逆にするとエラーです。</p>
+<ul><li><code class='i'>*args</code> … 名前なしで余った材料を<b>袋（タプル）</b>にまとめて受け取る</li>
+<li><code class='i'>**kwargs</code> … 名前付きで余った材料を<b>辞書</b>にまとめて受け取る</li></ul>` },
+  { t: H`<p><code class='i'>/</code> と <code class='i'>*</code> は、引数の並びに引く<b>区切り線</b>です。</p>
+<ul><li><code class='i'>/</code> より前は「<b>順番だけで渡す</b>。名前で呼んではダメ」</li>
+<li><code class='i'>*</code> より後は「<b>必ず名前を付けて渡す</b>」</li>
+<li>その間は、どちらの渡し方でもOK</li></ul>
+<p><code class='i'>f(pos, /, standard, *, kwd)</code> なら、pos は順番で、kwd は名前で、standard はどちらでも渡せます。</p>` },
+  { t: H`<ul><li><code class='i'>*リスト</code> は<b>袋を開けて材料をばらして渡す</b>ことです。<code class='i'>range(*[3, 6])</code> は <code class='i'>range(3, 6)</code> と同じです。</li>
+<li><code class='i'>lambda</code> は<b>名前のない小さな関数</b>です。メモ用紙に書いた1行レシピのようなものです。</li>
+<li>PEP 8 は<b>Pythonの書き方マナー</b>です。字下げはスペース4つ、1行は79文字まで、などみんなが読みやすくするための決まりです。</li></ul>` },
+],
+7: [
+  { t: H`<p>メソッドは、リストに<b>「これをやって」と頼む命令</b>です。<code class='i'>リスト.命令()</code> の形で書きます。</p>
+<ul><li><code class='i'>append</code> は<b>お菓子の袋をそのまま</b>棚に置く。<code class='i'>extend</code> は<b>袋を開けて中身を1つずつ</b>並べる。</li>
+<li><code class='i'>remove</code> は<b>中身で指定</b>して捨てる。<code class='i'>pop</code> は<b>場所で指定</b>して取り出し、渡してくれる。</li>
+<li><code class='i'>sort()</code> は先生に「机を背の順に並べ替えて」と頼むようなものです。並べ替えてはくれますが、新しい名簿はくれません。だから返ってくるのは <code class='i'>None</code> です。</li></ul>
+<p><code class='i'>deque</code> は<b>レジの行列</b>です。先に並んだ人から先に出ていきます（<code class='i'>popleft</code>）。</p>` },
+  { t: H`<p>リスト内包表記は、<b>リストを1行で作る書き方</b>です。工場のベルトコンベアで考えます。</p>
+<ol><li><code class='i'>for x in range(5)</code> … 材料 0〜4 が流れてくる</li>
+<li><code class='i'>if 条件</code> … 条件に合わないものは<b>ふるいで落とす</b></li>
+<li><code class='i'>x**2</code> … 残ったものを機械で加工する</li>
+<li><code class='i'>[ ]</code> … 箱に詰めてリストにする</li></ol>
+<p>for が2つあるときは、<b>シャツとズボンの組み合わせを全部書き出す</b>のと同じです。左の for が外側なので、シャツを1枚決めてからズボンを全部試します。</p>` },
+  { t: H`<p><code class='i'>del</code> は「消して」という命令です。箱1つ、範囲、変数ごとのどれでも消せます。<code class='i'>pop</code> と違って、消したものは渡してくれません。</p>
+<p>タプルは<b>書き換えられないリスト</b>です。リストが鉛筆のメモなら、タプルはボールペンのメモです。</p>
+<p>タプルを作っているのは、実は<b>かっこではなくカンマ</b>です。<code class='i'>('hello')</code> は算数の <code class='i'>(3)</code> と同じで、ただのかっこ付き文字列です。1つだけのタプルは <code class='i'>('hello',)</code> とカンマを付けます。</p>` },
+  { t: H`<p><b>集合</b>は「同じものは1つだけ」「順番は関係ない」入れ物です。スタンプカードのように、同じスタンプは何回押しても1つ分です。<code class='i'>-</code> <code class='i'>|</code> <code class='i'>&</code> <code class='i'>^</code> は数学のベン図と同じです。</p>
+<ul><li><code class='i'>a - b</code> … a にだけあるもの</li><li><code class='i'>a | b</code> … どちらかにあるもの全部</li><li><code class='i'>a & b</code> … 両方にあるもの</li><li><code class='i'>a ^ b</code> … 片方だけにあるもの</li></ul>
+<p><b>辞書</b>は<b>スマホの電話帳</b>です。名前（キー）で調べると番号（値）が出てきます。名前が勝手に変わると困るので、キーには書き換えられないもの（文字列・数値・タプル）しか使えません。</p>
+<p>最大のひっかけは、<b>空の <code class='i'>{}</code> は辞書</b>だということです。空の集合は <code class='i'>set()</code> と書きます。</p>` },
+  { t: H`<ul><li><code class='i'>enumerate</code> は<b>出席番号（0から）を付けて</b>渡してくれる係</li>
+<li><code class='i'>items()</code> は辞書の<b>名前と値をペアで</b>取り出す</li>
+<li><code class='i'>zip</code> は<b>ファスナー</b>。2つのリストの同じ番号どうしをかみ合わせる</li></ul>
+<p><code class='i'>or</code> は掃除当番を頼む先生です。左から順に頼んで、<b>最初に「OK（真）」と言った人</b>に決めます。空っぽ・ゼロ・None は「ダメ（偽）」です。返ってくるのは True ではなく、<b>その人（値）そのもの</b>です。</p>
+<p>リストやタプルの大小は<b>国語辞典の並び順</b>と同じです。先頭から比べて最初に違う所で決まります。「あい」が「あいす」より先に載っているように、途中まで同じなら<b>短いほうが小さい</b>です。</p>` },
+],
+8: [
+  { t: H`<p>モジュールは<b>道具箱</b>（別のファイル）です。</p>
+<ul><li><code class='i'>import fibo</code> … 道具箱ごと持ってくる。使うときは <code class='i'>fibo.fib()</code> と「箱の名前.道具」で呼ぶ</li>
+<li><code class='i'>from fibo import fib</code> … 道具だけ取り出して机に置く。<code class='i'>fib()</code> だけで使える</li>
+<li><code class='i'>import *</code> … 全部取り出す。ただし <code class='i'>_</code> で始まる道具は「持ち出し禁止」なので出てこない</li>
+<li><code class='i'>as</code> … あだ名を付ける</li></ul>` },
+  { t: H`<p><code class='i'>__name__</code> は、ファイルが付けている<b>「今の役割」の名札</b>です。</p>
+<ul><li>自分が<b>主役</b>（直接実行された）なら、名札は <code class='i'>"__main__"</code></li>
+<li>ほかのファイルから<b>呼ばれた脇役</b>なら、名札はファイル名</li></ul>
+<p><code class='i'>if __name__ == "__main__":</code> は「主役のときだけやること」を書く場所です。道具箱として呼ばれたときには動かしたくない、お試し用のコードなどを書きます。</p>` },
+  { t: H`<p><code class='i'>import</code> したとき、Pythonは<b>決まった順番で道具箱を探しに行きます</b>。図書館で本を探す順番のようなものです。</p>
+<ol><li>まず Python 本体に入っている<b>組み込みモジュール</b></li>
+<li>次に <code class='i'>sys.path</code> に書かれた場所（実行したファイルのフォルダ、PYTHONPATH、Pythonをインストールした場所）</li></ol>
+<p>一度読み込んだ道具箱は覚えているので、もう一度 import しても読み直しません。読み直すには <code class='i'>importlib.reload()</code> を使います。<code class='i'>__pycache__</code> は「翻訳済みのメモ」を置く場所で、次からの読み込みが速くなります。</p>` },
+  { t: H`<p><code class='i'>dir()</code> は<b>「中に何が入ってる？」と聞く</b>命令です。</p>
+<p><code class='i'>dir(道具箱)</code> なら、その道具箱の中身の一覧が出ます。かっこの中に何も書かなければ、<b>今の自分の机の上にあるもの</b>（自分で作った変数や読み込んだ道具箱）の一覧です。</p>` },
+  { t: H`<p>パッケージは<b>道具箱をまとめて入れる棚</b>で、正体はフォルダです。<code class='i'>sound.effects.echo</code> は「sound 棚の、effects 段の、echo 箱」という住所です。</p>
+<ul><li><code class='i'>__init__.py</code> は「このフォルダは棚です」という<b>名札</b></li>
+<li><code class='i'>__all__</code> は「<code class='i'>*</code>（全部ちょうだい）と言われたら渡すもののリスト」</li>
+<li>相対インポートの <code class='i'>.</code> は「同じ棚」、<code class='i'>..</code> は「1つ上の棚」。主役（直接実行する）ファイルでは使えません</li></ul>` },
+],
+9: [
+  { t: H`<p>f-string は<b>穴あき文章</b>です。<code class='i'>f'こんにちは、{name}さん'</code> の <code class='i'>{ }</code> が穴で、そこに変数の中身が入ります。</p>
+<p>穴の中の <code class='i'>:</code> の後ろは<b>見た目の注文</b>です。</p>
+<ul><li><code class='i'>:.3f</code> … 小数点以下3けた（四捨五入）</li>
+<li><code class='i'>:10</code> … 10文字分の幅をとる（文字は左寄せ、数字は右寄せ）</li>
+<li><code class='i'>{bugs=}</code> … 「変数名=中身」と表示する。中身の確認に便利</li></ul>` },
+  { t: H`<p><code class='i'>format()</code> は<b>番号付きの穴</b>です。<code class='i'>{0}</code> には1番目、<code class='i'>{1}</code> には2番目の材料が入ります。番号を入れ替えれば、表示する順番も入れ替わります。</p>
+<p><code class='i'>zfill()</code> は<b>左を0で埋めてけたをそろえる</b>命令です。出席番号を「007」のように書くときに使います。マイナスの記号は一番前に残ります。</p>` },
+  { t: H`<p>同じ文字列でも、見せ方が2種類あります。</p>
+<ul><li><code class='i'>str()</code> は<b>人間向け</b>の見た目です。改行は本当に改行して見せます。</li>
+<li><code class='i'>repr()</code> は<b>Python向け</b>の正確な書き方です。<code class='i'>' '</code> で囲み、改行は <code class='i'>\n</code> と書いて見せます。</li></ul>
+<p>料理にたとえると、str は「できあがった料理の写真」、repr は「材料と分量を正確に書いたレシピ」です。</p>` },
+  { t: H`<p><code class='i'>open()</code> は<b>ノートを開く</b>命令です。開くときに使い方を伝えます。</p>
+<ul><li><code class='i'>'r'</code> … 読むだけ（何も書かなければこれ）</li>
+<li><code class='i'>'w'</code> … 新しく書く。<b>前の中身は全部消える</b>ので注意</li>
+<li><code class='i'>'a'</code> … 最後のページに書き足す</li></ul>
+<p><code class='i'>with</code> を使うと、使い終わったら<b>自動でノートを閉じてくれます</b>。途中でエラーが起きても閉じてくれるので安心です。<code class='i'>readline()</code> は1行ずつ読み、最後まで読み終わると空っぽの <code class='i'>''</code> を返します。</p>` },
+  { t: H`<p>JSON は、Pythonのデータを<b>どのプログラムでも読める文字の形</b>にしたものです。データを手紙に書いて、ほかのアプリに送るイメージです。</p>
+<ul><li><code class='i'>dumps</code> … 文字列にする（s は string の s）</li>
+<li><code class='i'>dump</code> … ファイルに書く</li>
+<li><code class='i'>load</code> … ファイルから読んでPythonのデータに戻す</li></ul>` },
+],
+10: [
+  { t: H`<p>エラーには2種類あります。</p>
+<ul><li><b>構文エラー</b>は作文の<b>文法ミス</b>です。読む前に赤ペンで直されるので、プログラムは1行も動きません。</li>
+<li><b>例外</b>は、文法は正しいのに<b>やってみたら困ったこと</b>です。0で割る、知らない名前を使う、などです。</li></ul>
+<p>例外の名前は「何に困ったか」を表しています。ZeroDivision（0で割った）、Name（名前がない）、Type（種類が合わない）、Value（値がおかしい）です。</p>` },
+  { t: H`<p>try 文は<b>挑戦と保険</b>のセットです。</p>
+<ul><li><code class='i'>try</code> … まず挑戦してみる</li>
+<li><code class='i'>except</code> … 失敗したらこうする（保険）</li>
+<li><code class='i'>else</code> … うまくいったときだけやる</li>
+<li><code class='i'>finally</code> … 成功でも失敗でも<b>最後に必ずやる後片付け</b></li></ul>
+<p>except は<b>上から順に見て、最初に合った1つだけ</b>が動きます。また「動物」と書いた檻には犬も猫も入るように、<b>親の例外を書いた except は子の例外も捕まえます</b>。</p>` },
+  { t: H`<p>finally は「必ず最後にやる」ので、try の中で返事（return）をしかけても、finally でもう一度返事をすると<b>そちらが最終回答</b>になります。</p>
+<p>「True です」と言いかけたあとに、「やっぱり False です」と言い直したようなものです。最後に言ったほうが答えになります。</p>` },
+  { t: H`<p><code class='i'>raise</code> は<b>自分でエラーを起こす</b>命令です。審判が笛を吹いて試合を止めるイメージです。</p>
+<ul><li>except の中で何も付けずに <code class='i'>raise</code> と書くと、捕まえたエラーを<b>もう一度投げて上の人に報告</b>します。</li>
+<li><code class='i'>raise 新しいエラー from 元のエラー</code> は、「<b>原因はこれです</b>」とつなげて報告する書き方です。</li></ul>` },
+  { t: H`<p>自分専用のエラーも作れます。<code class='i'>Exception</code> を<b>親にして</b>クラスを作り、名前は「〜Error」で終わるのが決まりです。</p>
+<p>Python 3.11 からは、複数のエラーを<b>1つの袋にまとめて</b>投げる <code class='i'>ExceptionGroup</code> と、袋から種類ごとに取り出す <code class='i'>except*</code> も使えます。</p>` },
+],
+11: [
+  { t: H`<p>スコープは<b>名前が通じる範囲</b>です。家族の中で「お兄ちゃん」と言えば通じますが、学校で言っても誰のことか分かりません。関数の中で作った変数も、<b>その関数の中だけ</b>で通じます。</p>
+<ul><li><code class='i'>nonlocal</code> … 「<b>1つ外側の部屋</b>の変数を使います」という宣言</li>
+<li><code class='i'>global</code> … 「<b>一番外（家全体）</b>の変数を使います」という宣言</li></ul>
+<p>例では、do_local は自分の部屋で新しい spam を作っただけなので外は変わりません。do_nonlocal は1つ外の spam を変えます。do_global は一番外の spam を変えるので、scope_test の中の spam は変わりません。</p>` },
+  { t: H`<p>クラスは<b>たい焼きの型</b>、インスタンスは<b>その型で焼いたたい焼き</b>です。1つの型から何個でも焼けます。</p>
+<ul><li><code class='i'>__init__</code> は、焼き上がった直後に<b>自動で</b>あんこを入れる作業です。</li>
+<li><code class='i'>self</code> は「<b>このたい焼き自身</b>」のことです。self という名前は決まりではなく習慣ですが、みんなこう書きます。</li></ul>` },
+  { t: H`<ul><li><b>クラス変数</b>は、型そのものに貼ったメモです。<b>全部のたい焼きで共有</b>されます。</li>
+<li><b>インスタンス変数</b>は、たい焼き1個ずつに付けたメモです。</li></ul>
+<p>Dog の例では、芸を書くノート（tricks）を<b>クラスに1冊だけ</b>置いてしまいました。だから Fido も Buddy も同じノートに書き込み、Fido のノートに Buddy の芸も入っています。1匹ずつノートを持たせるには、<code class='i'>__init__</code> の中で <code class='i'>self.tricks = []</code> とします。</p>` },
+  { t: H`<p><b>継承</b>は、親の設計図を受けついで、一部だけ書きかえることです。「動物」クラスを受けついで「犬」クラスを作れば、食べる・寝るは書かなくても使えます。</p>
+<ul><li><code class='i'>isinstance(x, int)</code> は「x は int の仲間？」と聞く関数です。</li>
+<li><code class='i'>issubclass(bool, int)</code> が True なのは、True が 1、False が 0 として計算できる <b>int の子ども</b>だからです。</li>
+<li>親が2人いるときは、<b>左の親から、深く</b>探しに行きます。</li>
+<li><code class='i'>__x</code> のように <code class='i'>_</code> を2つ付けると、名前が自動で <code class='i'>_A__x</code> に変わります。子クラスで同じ名前を使ってもぶつからないようにする工夫です。</li></ul>` },
+  { t: H`<p><b>イテレータ</b>は、「次をちょうだい」と言うと<b>1つずつ渡してくれる係</b>です。全部渡し終わったら「もうないよ」（StopIteration）と言います。for 文はこの合図でループを終えます。</p>
+<p><b>ジェネレータ</b>は、<code class='i'>yield</code> で1つ渡しては<b>一時停止</b>する関数です。回転ずしのように、1皿ずつ流れてきます。全部まとめて作らないので、メモリが少なくてすみます。</p>
+<p><code class='i'>sum(i*i for i in range(10))</code> のように、内包表記を <code class='i'>( )</code> で書いたものはジェネレータ式です。</p>` },
+],
+12: [
+  { t: H`<p>標準ライブラリは、<b>Pythonに最初から付いてくる道具箱セット</b>です。試験では「この用途にはどの道具箱？」と聞かれるので、<b>名前の意味</b>と結びつけて覚えましょう。</p>
+<ul><li><code class='i'>os</code> … Operating System（パソコンそのもの）の操作</li>
+<li><code class='i'>shutil</code> … ファイルのコピーや移動</li>
+<li><code class='i'>glob</code> … <code class='i'>*</code> を使ってファイルを探す</li>
+<li><code class='i'>re</code> … regular expression（正規表現）。文字のパターン探し</li>
+<li><code class='i'>timeit</code> … ストップウォッチ</li>
+<li><code class='i'>doctest</code> … 説明書に書いた例が正しいか確かめる</li>
+<li><code class='i'>zlib</code>, <code class='i'>gzip</code>, <code class='i'>zipfile</code> … データを圧縮する</li></ul>` },
+  { t: H`<p>11章の道具箱は、一言の説明で覚えます。</p>
+<ul><li><code class='i'>reprlib</code> … 長いものを「…」で省略して見せる</li>
+<li><code class='i'>pprint</code> … pretty print。見やすく整えて表示</li>
+<li><code class='i'>textwrap</code> … 原稿用紙のように決まった幅で折り返す</li>
+<li><code class='i'>string.Template</code> … <code class='i'>$名前</code> の穴埋め。<code class='i'>substitute</code> は穴が残るとエラー、<code class='i'>safe_substitute</code> は穴をそのまま残す</li>
+<li><code class='i'>bisect</code> … 並んだ列の<b>正しい位置に割り込む</b></li>
+<li><code class='i'>heapq</code> … いつでも<b>一番小さいもの</b>をすぐ取り出せる</li>
+<li><code class='i'>decimal</code> … 10進数で正確に計算する</li></ul>` },
+  { t: H`<p><b>logging</b> は記録係です。出来事の重要度は5段階あります。</p>
+<p>DEBUG（細かいメモ）＜ INFO（お知らせ）＜ WARNING（注意）＜ ERROR（エラー）＜ CRITICAL（大問題）</p>
+<p>何も設定しないと、<b>WARNING 以上だけ</b>を表示します。学校で、小さな出来事はいちいち報告しないけれど、「注意」以上は先生に報告する、というルールと同じです。</p>
+<p><b>decimal</b> が必要な理由は、コンピュータが2進数で計算するからです。1÷3 が 0.333… と割り切れないように、コンピュータは 0.1 をぴったり表せません。だから <code class='i'>0.1 + 0.1 + 0.1 == 0.3</code> が False になります。お金の計算のように1円もずれてはいけないときに decimal を使います。</p>` },
+  { t: H`<p><b>venv</b>（仮想環境）は、<b>プロジェクトごとの専用の部屋</b>です。部屋ごとに違う道具を置けるので、「Aの宿題では古い道具、Bの宿題では新しい道具」のように使い分けられます。<code class='i'>activate</code> で部屋に入り、<code class='i'>deactivate</code> で出ます。</p>
+<p><b>pip</b> は<b>道具の取り寄せ係</b>です。スマホのアプリストアのようなものです。</p>
+<ul><li><code class='i'>install</code> 入れる／<code class='i'>uninstall</code> 消す／<code class='i'>list</code> 一覧／<code class='i'>show</code> 詳しい情報</li>
+<li><code class='i'>freeze > requirements.txt</code> … 部屋にある道具のリストを書き出す</li>
+<li><code class='i'>install -r requirements.txt</code> … そのリストどおりに道具をそろえる。友達の部屋と同じ道具をそろえたいときに使う</li></ul>` },
+],
+};
+
 // 30日スケジュール
 const SCHEDULE = [];
 UNITS.forEach(u => u.days.forEach((d, i) => SCHEDULE[d] = { u: u.id, nth: i + 1, of: u.days.length }));
@@ -1200,6 +1469,8 @@ const passedCount = () => UNITS.filter(u => (state.units[u.id] || {}).best >= UN
 /* ============================================================
    クイズエンジン（単元テスト・診断・模擬試験で共通）
    ============================================================ */
+const EASY_KEY = "py-kiso-easy-open";
+function easyOpen() { try { return localStorage.getItem(EASY_KEY) !== "0"; } catch (e) { return true; } }
 let session = null; // { kind, unitId, items:[{q, order:[idx], unit}], answers:[], graded, timer }
 function buildItems(list, withIdk) {
   return list.map(({ q, unit }) => {
@@ -1417,14 +1688,16 @@ function viewUnit(id) {
     <p class="lead">${u.intro}</p>
     <div class="row"><span class="chip ${st.key}">${st.label}</span>
       <span class="meta">出題目安 <b>${u.weight}</b>${rec ? `　·　最高 <b>${Math.round(rec.best * 100)}%</b>　·　受験 <b>${rec.attempts}</b>回` : ""}${pu ? `　·　診断 <b>${pu[0]}/${pu[1]}</b>` : ""}</span></div>
+    <div class="row"><button class="btn small ghost" id="easyToggle">${easyOpen() ? "やさしい解説をすべて閉じる" : "やさしい解説をすべて開く"}</button></div>
     ${st.key === "skip" ? `<p class="notice">レベル診断でこの単元は全問正解でした。要点を流し読みして、小テストから始めても大丈夫です。　<a href="#quiz" id="jumpQuiz">小テストへ移動</a></p>` : ""}
   </section>
-  <section class="points">${u.points.map(pt => `<article class="point">
+  <section class="points">${u.points.map((pt, pi) => { const ez = (EASY[id] || [])[pi]; return `<article class="point">
       <h3>${pt.h}</h3>
       ${pt.body ? `<div>${pt.body}</div>` : ""}
       ${pt.code ? `<pre>${codeHTML(pt.code)}</pre>` : ""}
       ${pt.trap ? `<div class="trap">${pt.trap}</div>` : ""}
-    </article>`).join("")}</section>
+      ${ez ? `<details class="easy"${easyOpen() ? " open" : ""}><summary>やさしく解説<span>中学生向け</span></summary><div class="easy-body">${ez.t}${ez.code ? `<pre>${codeHTML(ez.code)}</pre>` : ""}</div></details>` : ""}
+    </article>`; }).join("")}</section>
   <section class="stack" id="quizTop">
     <h2>小テスト（${u.quiz.length}問）</h2>
     <p class="lead" style="margin:0">80%以上（${Math.ceil(u.quiz.length * UNIT_PASS)}問以上）で合格。選択肢の順番は受けるたびに入れ替わります。</p>
@@ -1442,6 +1715,12 @@ function viewUnit(id) {
   if (!s.graded) html += `<div class="submitbar"><span class="meta" id="answered"></span><button class="btn primary" id="submit">採点する</button></div>`;
   $app.innerHTML = html;
 
+  document.getElementById("easyToggle").onclick = () => {
+    const open = !easyOpen();
+    try { localStorage.setItem(EASY_KEY, open ? "1" : "0"); } catch (e) {}
+    $app.querySelectorAll("details.easy").forEach(d => d.open = open);
+    document.getElementById("easyToggle").textContent = open ? "やさしい解説をすべて閉じる" : "やさしい解説をすべて開く";
+  };
   const jq = document.getElementById("jumpQuiz");
   if (jq) jq.onclick = e => { e.preventDefault(); document.getElementById("quizTop").scrollIntoView({ behavior: "smooth" }); };
   if (!s.graded) {
