@@ -1389,8 +1389,404 @@ const LEVELS = [
 /* ============================================================
    状態と保存（このブラウザ＋ログイン中はクラウドにも同期）
    ============================================================ */
+
+/* ============================================================
+   過去問形式 問題集：本番と同じ章別配分の40問×3回分（オリジナル問題）
+   P(単元id, Q(...))
+   ============================================================ */
+const P = (unit, q) => Object.assign({ unit }, q);
+const PAST = [
+{ name: "第1回", qs: [
+  P(1, Q("Pythonの説明として正しいものはどれ？", null, ["コンパイルやリンクの工程を経ずにプログラムを実行できる", "変数は使う前に型を宣言しなければならない", "インデントは必ずスペース2つでなければ文法エラーになる", "C言語で書かれた関数をPythonから利用することはできない"], 0, "Pythonはインタープリタ型なので<b>コンパイルとリンクが不要</b>です。インデントの幅は揃っていれば何個でも構いません（推奨は4つ）。C言語による拡張もできます。")),
+  P(1, Q("Unix系OSの対話モードで、インタープリタを終了するキー操作はどれ？", null, ["Ctrl-D", "Ctrl-C", "Ctrl-S", "Esc"], 0, "Unixでは<b>Ctrl-D</b>（ファイル終端文字）、Windowsでは Ctrl-Z → Enter です。Ctrl-C は実行中の処理の中断です。")),
+  P(2, Q("次のコードの出力はどれ？", String.raw`print(17 % 5 * 2)`, ["4", "7", "14", "1"], 0, "<code class='i'>%</code> と <code class='i'>*</code> は同じ優先順位なので<b>左から</b>計算します。17 % 5 = 2、2 * 2 = 4。")),
+  P(2, Q("次のコードの出力はどれ？", String.raw`print(9 // 2 * 2 + 9 % 2)`, ["9", "8", "10", "9.0"], 0, "9 // 2 = 4、4 * 2 = 8、9 % 2 = 1。8 + 1 = <b>9</b>。すべて int どうしの計算なので結果も int です。")),
+  P(3, Q("次のコードの出力はどれ？", String.raw`s = 'abcdef'
+print(s[::-1])`, ["fedcba", "abcdef", "f", "IndexError が発生する"], 0, "スライスの3つ目は<b>刻み</b>です。-1 なら後ろから1つずつ取り出すので、逆順の文字列になります。")),
+  P(3, Q("次のコードの出力はどれ？", String.raw`print('a' 'b' * 2)`, ["abab", "abb", "aab", "SyntaxError になる"], 0, "並べて書いた文字列リテラルは<b>演算より先に</b>連結されます。'ab' * 2 = 'abab'。")),
+  P(4, Q("次のコードの出力はどれ？", String.raw`a = [1, 2, 3]
+a[len(a):] = [4]
+print(a)`, ["[1, 2, 3, 4]", "[1, 2, 3, [4]]", "[4]", "IndexError が発生する"], 0, "末尾の位置（len(a)）へのスライス代入は、<b>append と同じ</b>働きをします。")),
+  P(4, Q("次のコードの出力はどれ？", String.raw`x = [1, [2, 3]]
+y = x[:]
+y[1].append(4)
+print(x)`, ["[1, [2, 3, 4]]", "[1, [2, 3]]", "[1, [2, 3], 4]", "[1, 4]"], 0, "<code class='i'>x[:]</code> は<b>浅いコピー</b>です。外側のリストは別物ですが、中の [2, 3] は同じオブジェクトを共有しているため、x からも変化が見えます。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`for i in range(1, 10, 4):
+    print(i, end=' ')`, ["1 5 9", "1 5", "1 4 7", "4 8"], 0, "1 から始めて 4 刻み、10 未満まで。1, 5, 9。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`for i in range(3):
+    if i == 5:
+        break
+else:
+    print('else')`, ["else", "何も表示されない", "0 1 2 else", "SyntaxError になる"], 0, "i が 5 になることはなく、<b>break せずにループが終わる</b>ので else 節が実行されます。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`n = 0
+while n < 10:
+    n += 3
+    if n % 2 == 0:
+        continue
+    print(n, end=' ')`, ["3 9", "3 6 9", "3 9 12", "6 12"], 0, "n は 3, 6, 9, 12 と増えます。偶数（6, 12）は continue で表示をとばすので <b>3 9</b>。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`point = (0, 5)
+match point:
+    case (0, 0):
+        print('原点')
+    case (0, y):
+        print(f'Y軸上 y={y}')
+    case (x, 0):
+        print(f'X軸上 x={x}')
+    case _:
+        print('その他')`, ["Y軸上 y=5", "原点", "X軸上 x=0", "その他"], 0, "(0, y) は「1つ目が 0、2つ目は何でもよく、その値を y に入れる」パターンです。<b>y に 5 が入ります</b>。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(a, b, c=3, *, d=4):
+    return a + b + c + d
+
+print(f(1, 2, d=10))`, ["16", "10", "13", "TypeError が発生する"], 0, "a=1, b=2, c はデフォルトの 3, d=10。合計 <b>16</b>。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(*args):
+    return len(args)
+
+print(f(*[1, 2], 3))`, ["3", "2", "1", "TypeError が発生する"], 0, "<code class='i'>*[1, 2]</code> が 1, 2 に展開されるので f(1, 2, 3)。args は (1, 2, 3) で長さ <b>3</b>。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(**kw):
+    return sorted(kw)
+
+print(f(b=1, a=2))`, ["['a', 'b']", "[1, 2]", "[('a', 2), ('b', 1)]", "{'a': 2, 'b': 1}"], 0, "kw は辞書 {'b': 1, 'a': 2}。辞書を sorted() すると<b>キーを並べたリスト</b>になります。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(x, L=None):
+    if L is None:
+        L = []
+    L.append(x)
+    return L
+
+f(1)
+print(f(2))`, ["[2]", "[1, 2]", "[1]", "None"], 0, "L が None のときに<b>毎回新しいリストを作る</b>ので、前の呼び出しの値は残りません。デフォルト引数の共有を避ける定石です。")),
+  P(6, Q("ドキュメンテーション文字列（docstring）について正しいものはどれ？", null, ["関数本体の最初の文として書いた文字列リテラルで、__doc__ 属性で参照できる", "# で始まるコメントのうち、関数内の1行目のもの", "関数定義の直後（関数の外）に書く文字列", "必ず三重引用符で書かなければ文法エラーになる"], 0, "docstring は<b>関数本体の最初の文字列リテラル</b>です。三重引用符で書くのが慣習ですが、必須ではありません。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`a = [1, 2, 3, 2]
+a.remove(2)
+print(a)`, ["[1, 3, 2]", "[1, 3]", "[1, 2, 3]", "[1, 2, 2]"], 0, "remove() は<b>最初に見つかった1つだけ</b>を削除します。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`a = [5, 3, 8]
+print(a.pop(0), a)`, ["5 [3, 8]", "[3, 8] 5", "5 [5, 3, 8]", "8 [5, 3]"], 0, "pop(0) は先頭の要素を<b>取り除いて返します</b>。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`print({x for x in 'hello'} == set('helo'))`, ["True", "False", "SyntaxError になる", "TypeError が発生する"], 0, "<b>集合内包表記</b>で作った集合は重複が消えて {'h', 'e', 'l', 'o'}。集合に順序はないので等しくなります。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`d = {k: k * 2 for k in range(3)}
+print(d)`, ["{0: 0, 1: 2, 2: 4}", "{0: 0, 2: 1, 4: 2}", "[0, 2, 4]", "{0, 2, 4}"], 0, "<b>辞書内包表記</b>です。キーが k、値が k * 2。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`t = (1, [2, 3])
+t[1].append(4)
+print(t)`, ["(1, [2, 3, 4])", "TypeError が発生する", "(1, [2, 3])", "(1, [2, 3], 4)"], 0, "タプル自体は変更できませんが、<b>中に入っているリストは変更できます</b>。t[1] に別の物を代入するのはエラーです。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`print(1 and 0 or 'x')`, ["x", "0", "1", "False"], 0, "and が先に評価されます。1 and 0 は 0（偽）。0 or 'x' は <b>'x'</b>。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`for k, v in sorted({'b': 1, 'a': 2}.items()):
+    print(k, v, end=' ')`, ["a 2 b 1", "b 1 a 2", "a 1 b 2", "1 b 2 a"], 0, "items() は (キー, 値) のタプル。sorted() はタプルを<b>先頭のキーから順に</b>比べて並べます。")),
+  P(8, Q("import fibo as fib を実行した後、fibo モジュールの関数 fib を呼び出す正しい書き方はどれ？", null, ["fib.fib(500)", "fibo.fib(500)", "fib(500)", "fibo.fib.fib(500)"], 0, "as で付けた別名 <b>fib</b> がモジュールを指します。fibo という名前は使えません。")),
+  P(8, Q("import sound.effects.echo を実行した後、echo モジュールの関数 echofilter を呼び出す正しい書き方はどれ？", null, ["sound.effects.echo.echofilter(input)", "echo.echofilter(input)", "echofilter(input)", "effects.echo.echofilter(input)"], 0, "import パッケージ.サブモジュール の形では、<b>フルネーム</b>で参照する必要があります。")),
+  P(9, Q("次のコードの出力はどれ？", String.raw`print(f'{"abc":>5}|')`, ["  abc|", "abc  |", " abc |", "abc|"], 0, "<code class='i'>></code> は<b>右寄せ</b>、5 は幅です。左に空白2つが入ります。")),
+  P(9, Q("次のコードの出力はどれ？", String.raw`print('%5.1f' % 3.14159)`, ["  3.1", "3.1", "3.14159", "    3"], 0, "古い % 書式です。幅5、小数点以下1桁なので <b>'  3.1'</b>（左に空白2つ）。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`def f():
+    try:
+        return 'try'
+    finally:
+        print('finally', end=' ')
+
+print(f())`, ["finally try", "try finally", "try", "finally"], 0, "return する前に<b>必ず finally が実行される</b>ので、先に 'finally' が表示され、その後で戻り値 'try' が表示されます。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`try:
+    raise ValueError('bad')
+except (TypeError, ValueError) as e:
+    print(type(e).__name__, e)`, ["ValueError bad", "TypeError bad", "bad", "ValueError('bad')"], 0, "except に<b>タプル</b>を書くと、どれか1つに一致すれば捕まえます。print(e) は引数のメッセージを表示します。")),
+  P(10, Q("raise ValueError と書いた場合の説明として正しいものはどれ？", null, ["raise ValueError() と同じで、クラスを渡すと引数なしでインスタンス化される", "ValueError クラス自体が送出され、インスタンスは作られない", "SyntaxError になる。必ず ( ) が必要", "ValueError を捕まえて無視する"], 0, "例外<b>クラス</b>を渡すと、引数なしで自動的に<b>インスタンス化</b>されてから送出されます。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`try:
+    try:
+        1 / 0
+    except ZeroDivisionError:
+        print('inner', end=' ')
+        raise
+except ZeroDivisionError:
+    print('outer')`, ["inner outer", "inner", "outer", "inner と表示された後、エラーで停止する"], 0, "引数なしの <code class='i'>raise</code> は捕まえた例外を<b>再送出</b>します。それを外側の except が捕まえます。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`class A:
+    def f(self):
+        return 'A'
+
+class B(A):
+    def f(self):
+        return 'B' + super().f()
+
+print(B().f())`, ["BA", "B", "AB", "A"], 0, "B の f が A の f を<b>オーバーライド</b>し、その中で super() を使って基底クラスの f を呼んでいます。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`class C:
+    count = 0
+    def __init__(self):
+        C.count += 1
+
+C()
+C()
+print(C.count)`, ["2", "0", "1", "AttributeError が発生する"], 0, "count は<b>クラス変数</b>で全インスタンス共通です。インスタンスを2つ作ったので 2。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`def gen():
+    yield 1
+    yield 2
+
+g = gen()
+print(next(g), next(g))`, ["1 2", "1 1", "[1, 2]", "StopIteration が発生する"], 0, "ジェネレータは next() のたびに<b>次の yield まで進んで</b>値を返します。")),
+  P(12, Q("リストの中からランダムに要素を1つ選ぶ関数はどれ？", null, ["random.choice()", "random.sample()", "random.random()", "random.shuffle()"], 0, "<b>choice</b> は1つ選ぶ、sample は重複なしで複数選ぶ、random() は 0.0 以上 1.0 未満の小数を返します。")),
+  P(12, Q("次のコードの出力はどれ？", String.raw`import statistics
+print(statistics.median([1, 3, 5, 7]))`, ["4.0", "4", "3", "5"], 0, "要素数が偶数のときの中央値は<b>真ん中2つの平均</b>（(3 + 5) / 2）なので 4.0。")),
+  P(12, Q("コマンドライン引数を解析し、ヘルプメッセージも自動で作れる標準モジュールはどれ？", null, ["argparse", "sys", "getpass", "shutil"], 0, "<b>argparse</b> です。sys.argv は引数のリストを持つだけで、解析はしません。")),
+  P(12, Q("次のコードの出力はどれ？", String.raw`from collections import deque
+d = deque([1, 2, 3])
+d.appendleft(0)
+print(list(d))`, ["[0, 1, 2, 3]", "[1, 2, 3, 0]", "[0]", "[1, 0, 2, 3]"], 0, "deque は<b>左端（先頭）への追加</b>も速く行えます。appendleft は先頭に追加します。")),
+  P(12, Q("Windowsで、仮想環境 tutorial-env を有効化するコマンドはどれ？", null, ["tutorial-env\\Scripts\\activate", "source tutorial-env/bin/activate", "python -m venv activate tutorial-env", "pip activate tutorial-env"], 0, "Windows は <b>Scripts\\activate</b>、Unix系は source tutorial-env/bin/activate です。")),
+]},
+{ name: "第2回", qs: [
+  P(1, Q("Unix系OSでPythonスクリプトを直接実行できるようにするため、ファイルの1行目に書くものはどれ？", null, ["#!/usr/bin/env python3", "# -*- coding: utf-8 -*-", "import python3", "\"\"\"python3\"\"\""], 0, "<b>シェバン（#!）行</b>です。エンコーディング宣言はその次の行に書きます。")),
+  P(1, Q("Pythonの特徴として誤っているものはどれ？", null, ["辞書や可変長の配列のような高水準のデータ型を、言語として持っていない", "プログラムをモジュールに分割して再利用できる", "多くの標準モジュールが付属している", "インタープリタを対話的に使って、機能を試すことができる"], 0, "Pythonは辞書やリストなどの<b>高水準データ型を組み込みで持っています</b>。")),
+  P(2, Q("次のコードの出力はどれ？", String.raw`print(2 + 3 * 4 ** 2)`, ["50", "400", "146", "200"], 0, "<code class='i'>**</code> → <code class='i'>*</code> → <code class='i'>+</code> の順。4 ** 2 = 16、3 * 16 = 48、2 + 48 = <b>50</b>。")),
+  P(2, Q("次のコードの出力はどれ？", String.raw`print(10 / 5 * 2, 10 // 4.0)`, ["4.0 2.0", "4 2", "1.0 2.5", "4.0 2"], 0, "<code class='i'>/</code> は常に float。<code class='i'>//</code> も<b>片方が float なら結果は float</b> です。")),
+  P(3, Q("次のコードの出力はどれ？", String.raw`s = 'Python'
+print(s[-10:2])`, ["Py", "IndexError が発生する", "空文字列", "on"], 0, "スライスで範囲外を指定すると、<b>収まる範囲に切り詰められます</b>。s[0:2] と同じです。")),
+  P(3, Q("次のコードの出力はどれ？", String.raw`print('doesn\'t', "doesn't" == 'doesn\'t')`, ["doesn't True", "doesn\\'t True", "doesn't False", "SyntaxError になる"], 0, "<code class='i'>\\'</code> はシングルクォートのエスケープです。どちらも同じ文字列なので True。")),
+  P(4, Q("次のコードの出力はどれ？", String.raw`a = [1, 2, 3]
+a[1:1] = [9]
+print(a)`, ["[1, 9, 2, 3]", "[1, 9, 3]", "[9, 2, 3]", "[1, [9], 2, 3]"], 0, "a[1:1] は長さ0の範囲です。そこへ代入すると<b>削除せずに挿入</b>になります。")),
+  P(4, Q("次のコードの出力はどれ？", String.raw`a = [0] * 3
+print(a + [1] * 2)`, ["[0, 0, 0, 1, 1]", "[0, 0, 0, 2]", "[1, 1, 1, 1, 1]", "[[0, 0, 0], [1, 1]]"], 0, "[0] * 3 = [0, 0, 0]、[1] * 2 = [1, 1]。+ で<b>連結</b>します。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`print(list(range(10, 0, -3)))`, ["[10, 7, 4, 1]", "[10, 7, 4]", "[10, 7, 4, 1, -2]", "[]"], 0, "10 から -3 刻みで、0 に<b>達する手前</b>まで。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`words = ['cat', 'window']
+for w in words[:]:
+    if len(w) > 3:
+        words.insert(0, w)
+print(words)`, ["['window', 'cat', 'window']", "['cat', 'window', 'window']", "無限ループになる", "['window', 'cat']"], 0, "<b>コピー（words[:]）でループ</b>しているので、元のリストに挿入しても繰り返し回数は変わりません。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`for i in range(2):
+    for j in range(2):
+        if j == 1:
+            break
+        print(i, j, end=' | ')`, ["0 0 | 1 0 | ", "0 0 | ", "0 0 | 0 1 | 1 0 | 1 1 | ", "0 0 | 1 0 | 1 1 | "], 0, "break は<b>内側のループだけ</b>を抜けます。外側のループは続きます。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`n = 7
+match n:
+    case x if x % 2 == 0:
+        print('even')
+    case x:
+        print('odd', x)`, ["odd 7", "even", "odd", "SyntaxError になる"], 0, "case の後ろの if は<b>ガード</b>です。7 は偶数ではないので、2番目の case に一致し、x に 7 が入ります。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(a, *args, b=1, **kw):
+    print(a, args, b, kw)
+
+f(1, 2, 3, b=4, c=5)`, ["1 (2, 3) 4 {'c': 5}", "1 (2, 3, 4) 1 {'c': 5}", "1 [2, 3] 4 {'c': 5}", "1 (2, 3) 1 {'b': 4, 'c': 5}"], 0, "*args の後ろの b は<b>キーワード専用引数</b>。b=4 はそこに入り、残りの c=5 が kw に入ります。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(x, y):
+    return x - y
+
+d = {'x': 1, 'y': 2}
+print(f(**d))`, ["-1", "1", "TypeError が発生する", "('x', 'y')"], 0, "<code class='i'>**d</code> で辞書を<b>キーワード引数に展開</b>します。f(x=1, y=2) と同じです。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(n):
+    """Return n squared."""
+    return n * n
+
+print(f.__doc__)`, ["Return n squared.", "None", "f", "\"\"\"Return n squared.\"\"\""], 0, "__doc__ には<b>docstring の文字列</b>が入っています。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(ham: str, eggs: str = 'eggs') -> str:
+    return ham + eggs
+
+print(f.__annotations__)`, ["{'ham': <class 'str'>, 'eggs': <class 'str'>, 'return': <class 'str'>}", "{'ham': 'str', 'eggs': 'str'}", "('ham', 'eggs')", "None"], 0, "関数アノテーションは <b>__annotations__ 辞書</b>に入ります。戻り値の注釈はキー 'return' です。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def make_incrementor(n):
+    return lambda x: x + n
+
+f = make_incrementor(42)
+print(f(1))`, ["43", "42", "1", "TypeError が発生する"], 0, "lambda は外側の関数の変数 n（42）を<b>参照できます</b>。f(1) は 1 + 42。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`a = [1, 2, 3]
+a.insert(-1, 9)
+print(a)`, ["[1, 2, 9, 3]", "[1, 2, 3, 9]", "[9, 1, 2, 3]", "[1, 9, 2, 3]"], 0, "insert(i, x) は<b>インデックス i の要素の前</b>に挿入します。-1 は最後の要素 3 なので、その前です。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`print(sorted(['b', 'A', 'c']))`, ["['A', 'b', 'c']", "['b', 'A', 'c']", "['A', 'c', 'b']", "['c', 'b', 'A']"], 0, "文字列は文字コード順に並びます。<b>大文字は小文字より前</b>です。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`matrix = [[1, 2], [3, 4]]
+print([[row[i] for row in matrix] for i in range(2)])`, ["[[1, 3], [2, 4]]", "[[1, 2], [3, 4]]", "[1, 3, 2, 4]", "[[1, 2], [1, 2]]"], 0, "入れ子の内包表記で<b>行と列を入れ替えて</b>います（転置）。外側の for i が列番号です。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`print(list(zip([1, 2, 3], 'ab')))`, ["[(1, 'a'), (2, 'b')]", "[(1, 'a'), (2, 'b'), (3, None)]", "[1, 'a', 2, 'b']", "ValueError が発生する"], 0, "zip は<b>短いほうに合わせて</b>終わります。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`d = {'x': 1, 'y': 2}
+print('x' in d, 1 in d)`, ["True False", "True True", "False True", "False False"], 0, "辞書の <code class='i'>in</code> は<b>キー</b>を調べます。値の 1 はキーではありません。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`s = {1, 2, 3}
+t = {2, 3, 4}
+print(s & t, s ^ t)`, ["{2, 3} {1, 4}", "{1, 2, 3, 4} {2, 3}", "{1} {4}", "{2, 3} {1, 2, 3, 4}"], 0, "<code class='i'>&</code> は両方にあるもの、<code class='i'>^</code> は<b>片方だけ</b>にあるものです。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`print([] or None or 0)`, ["0", "None", "[]", "False"], 0, "or はすべて偽のとき<b>最後に評価した値</b>を返します。")),
+  P(8, Q("パッケージのディレクトリに置く __init__.py について正しいものはどれ？", null, ["ディレクトリを（通常の）パッケージとして扱わせるためのもので、空のファイルでもよい", "必ず __all__ を定義しなければならない", "パッケージを直接実行したときにだけ読み込まれる", "コンパイル済みファイルを置くためのもの"], 0, "__init__.py は<b>空でもよく</b>、パッケージの初期化処理や __all__ を書くこともできます。")),
+  P(8, Q("組み込み関数や組み込み変数の名前の一覧を得る方法はどれ？", null, ["import builtins して dir(builtins) を実行する", "引数なしで dir() を実行する", "help() を実行する", "sys.path を表示する"], 0, "引数なしの dir() には組み込みの名前は出てきません。<b>builtins モジュール</b>を dir() します。")),
+  P(9, Q("次のコードの出力はどれ？", String.raw`print(f'{3.14159:6.2f}|')`, ["  3.14|", "3.14  |", "3.14|", "  3.141|"], 0, "幅6、小数点以下2桁。数値は<b>右寄せ</b>なので左に空白2つが入ります。")),
+  P(9, Q("open() のモード 'r+' の意味として正しいものはどれ？", null, ["読み込みと書き込みの両方", "読み込み専用", "追記専用", "バイナリモードでの読み込み"], 0, "<b>r+</b> は読み書き両用です。バイナリは 'b' を付けます。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`def f():
+    try:
+        1 / 0
+    except ZeroDivisionError:
+        return 'except'
+    finally:
+        print('fin', end=' ')
+
+print(f())`, ["fin except", "except fin", "except", "fin"], 0, "except の return より前に、<b>finally が必ず実行</b>されます。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`try:
+    raise Exception('spam', 'eggs')
+except Exception as inst:
+    print(inst.args)`, ["('spam', 'eggs')", "spam eggs", "['spam', 'eggs']", "Exception"], 0, "例外インスタンスの <b>args</b> には、渡した引数がタプルで入っています。")),
+  P(10, Q("raise RuntimeError('msg') from None の説明として正しいものはどれ？", null, ["例外の連鎖を表示しないようにする", "RuntimeError を送出せずに処理を続ける", "None を例外として送出する", "直前の例外を原因として明示的に連鎖させる"], 0, "<b>from None</b> は、元の例外とのつながり（連鎖）の表示を打ち消します。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`for x in [1, 0, 'a']:
+    try:
+        print(10 // x, end=' ')
+    except ZeroDivisionError:
+        print('Z', end=' ')
+    except TypeError:
+        print('T', end=' ')`, ["10 Z T ", "10 Z ", "10 T T ", "Z T "], 0, "10 // 1 = 10、10 // 0 は ZeroDivisionError、10 // 'a' は <b>TypeError</b>。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`class A:
+    x = 1
+
+a = A()
+a.x = 2
+print(A.x, a.x)`, ["1 2", "2 2", "1 1", "AttributeError が発生する"], 0, "a.x = 2 は<b>インスタンス変数を新しく作る</b>だけで、クラス変数 A.x は変わりません。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`class Base:
+    pass
+
+class Child(Base):
+    pass
+
+print(isinstance(Child(), Base), issubclass(Base, Child))`, ["True False", "True True", "False True", "False False"], 0, "Child のインスタンスは Base の仲間です。しかし<b>親は子のサブクラスではありません</b>。")),
+  P(11, Q("次のコードを実行するとどうなる？", String.raw`count = 0
+def inc():
+    count += 1
+
+inc()`, ["UnboundLocalError が発生する", "count が 1 になる", "何も起きない", "SyntaxError になる"], 0, "関数内で代入すると count は<b>ローカル変数</b>になりますが、値が入る前に読もうとしてエラーです。global count が必要です。")),
+  P(12, Q("次のコードの出力はどれ？", String.raw`import re
+print(re.findall(r'\d+', 'a12b3'))`, ["['12', '3']", "['1', '2', '3']", "[12, 3]", "'123'"], 0, "<code class='i'>\\d+</code> は<b>1文字以上の数字の並び</b>です。結果は文字列のリストです。")),
+  P(12, Q("次のコードの出力はどれ？", String.raw`from datetime import date
+d = date(2026, 1, 31)
+print(d.strftime('%m/%d'))`, ["01/31", "1/31", "31/01", "2026/01/31"], 0, "%m は<b>ゼロ埋め2桁</b>の月、%d は日です。")),
+  P(12, Q("大きなコンテナや深く入れ子になったデータを、省略して表示する repr() の別バージョンを提供するモジュールはどれ？", null, ["reprlib", "pprint", "textwrap", "string"], 0, "<b>reprlib</b> は省略表示、pprint は見やすく整形して表示します。")),
+  P(12, Q("次のコードの出力はどれ？", String.raw`from bisect import insort
+a = [1, 3, 5]
+insort(a, 4)
+print(a)`, ["[1, 3, 4, 5]", "[1, 3, 5, 4]", "[4, 1, 3, 5]", "[1, 4, 3, 5]"], 0, "insort は<b>並び順を保つ位置</b>に挿入します。")),
+  P(12, Q("requests パッケージのバージョン 2.6.0 を指定してインストールするコマンドはどれ？", null, ["python -m pip install requests==2.6.0", "python -m pip install requests-2.6.0", "python -m pip install requests --version 2.6.0", "python -m pip get requests@2.6.0"], 0, "<b>パッケージ名==バージョン</b>で指定します。")),
+]},
+{ name: "第3回", qs: [
+  P(1, Q("sys.argv について正しいものはどれ？", null, ["コマンドライン引数を格納した文字列のリストである", "引数の個数を表す整数である", "引数は自動的に数値に変換される", "スクリプト名は含まれない"], 0, "sys.argv は<b>文字列のリスト</b>で、0番目はスクリプト名です。数値に変換するには int() などを使います。")),
+  P(1, Q("ソースファイルのエンコーディングを Shift_JIS にする宣言として正しいものはどれ？", null, ["# -*- coding: shift_jis -*-", "import encoding shift_jis", "\"\"\" coding: shift_jis \"\"\"", "@coding('shift_jis')"], 0, "<b># -*- coding: エンコーディング名 -*-</b> の形のコメントを、1行目（シェバンがあれば2行目）に書きます。")),
+  P(2, Q("次のコードの出力はどれ？", String.raw`print(7 // -2, 7 % -2)`, ["-4 -1", "-3 1", "-4 1", "-3 -1"], 0, "7 / -2 = -3.5 を<b>小さい方へ</b>切り捨てて -4。7 = -2 × (-4) + (-1) なので余りは -1（割る数と同じ符号）。")),
+  P(2, Q("次のコードの出力はどれ？", String.raw`print(type(3 + 4.0).__name__, type(10 // 3).__name__)`, ["float int", "int int", "float float", "int float"], 0, "int と float の混在は float。int どうしの <code class='i'>//</code> は <b>int</b> です。")),
+  P(3, Q("次のコードの出力はどれ？", String.raw`s = 'hello'
+print(s[1:-1])`, ["ell", "ello", "hell", "el"], 0, "インデックス1から、<b>最後の1文字の手前</b>まで。")),
+  P(3, Q("次のコードの出力はどれ？", String.raw`print(len('abc'[5:]))`, ["0", "IndexError が発生する", "3", "None"], 0, "範囲外のスライスは<b>空文字列</b>になり、エラーにはなりません。")),
+  P(4, Q("次のコードの出力はどれ？", String.raw`a = [1, 2]
+b = a
+a = a + [3]
+print(b)`, ["[1, 2]", "[1, 2, 3]", "[3]", "NameError が発生する"], 0, "<code class='i'>a + [3]</code> は<b>新しいリスト</b>を作り、a はそちらを指すようになります。b は元のリストのままです。")),
+  P(4, Q("次のコードの出力はどれ？", String.raw`a = [[0] * 2] * 2
+a[0][0] = 1
+print(a)`, ["[[1, 0], [1, 0]]", "[[1, 0], [0, 0]]", "[[1, 1], [0, 0]]", "[[1, 0]]"], 0, "外側の * 2 は<b>同じリストへの参照を2つ</b>並べます。片方を変えると、もう片方も同じものなので変わります。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`print(list(range(3, -1)))`, ["[]", "[3, 2, 1, 0]", "[3, 2, 1, 0, -1]", "[-1, 0, 1, 2]"], 0, "刻みのデフォルトは +1 です。3 から増やして -1 未満にはなれないので<b>空</b>です。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`s = 0
+for i in range(5):
+    if i == 3:
+        break
+    s += i
+else:
+    s += 100
+print(s)`, ["3", "103", "10", "6"], 0, "0 + 1 + 2 = 3 の時点で break。<b>break したので else は実行されません</b>。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`i = 0
+while i < 5:
+    if i == 2:
+        break
+    i += 1
+else:
+    print('完了')
+print(i)`, ["2", "完了 と 2", "完了 と 5", "5"], 0, "i == 2 で break するので、<b>while の else は実行されません</b>。")),
+  P(5, Q("次のコードの出力はどれ？", String.raw`command = 'go north'
+match command.split():
+    case ['go', direction]:
+        print('移動', direction)
+    case ['quit']:
+        print('終了')`, ["移動 north", "移動 go", "終了", "何も表示されない"], 0, "split() で ['go', 'north'] になり、<b>シーケンスパターン</b> ['go', direction] に一致します。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(a, b):
+    return a, b
+
+print(f(b=1, a=2))`, ["(2, 1)", "(1, 2)", "TypeError が発生する", "2 1"], 0, "キーワード引数は<b>名前で対応</b>するので順番は関係ありません。2つの値を return するとタプルになります。")),
+  P(6, Q("次のコードを実行するとどうなる？", String.raw`def f(a, /, b):
+    return a + b
+
+print(f(a=1, b=2))`, ["TypeError が発生する", "3 と表示される", "SyntaxError になる", "None と表示される"], 0, "<code class='i'>/</code> より前の a は<b>位置専用</b>なので、キーワードでは渡せません。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`def f(x):
+    x.append(1)
+    x = [9]
+
+lst = []
+f(lst)
+print(lst)`, ["[1]", "[9]", "[]", "[1, 9]"], 0, "append は<b>渡されたリストそのもの</b>を変更します。x = [9] は関数内の名前 x を付け替えるだけで、lst には影響しません。")),
+  P(6, Q("次のコードの出力はどれ？", String.raw`print((lambda *a: sum(a))(1, 2, 3))`, ["6", "(1, 2, 3)", "TypeError が発生する", "1"], 0, "lambda でも *a で<b>可変長引数</b>を受け取れます。")),
+  P(6, Q("PEP 8 の推奨として誤っているものはどれ？", null, ["関数名やメソッド名には UpperCamelCase を使う", "インデントにはスペース4つを使う", "1行は79文字以内にする", "カンマの後ろと演算子の前後にはスペースを入れる"], 0, "UpperCamelCase は<b>クラス名</b>用です。関数やメソッドは lowercase_with_underscores です。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`a = [1, 2, 3]
+print(a.index(3), a.count(4))`, ["2 0", "3 0", "2 ValueError", "ValueError が発生する"], 0, "index は<b>位置</b>（0から）、count は個数です。存在しない値の count は 0 でエラーになりません（index ならエラー）。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`a = [3, 1, 2]
+a.sort(reverse=True)
+print(a)`, ["[3, 2, 1]", "[1, 2, 3]", "[2, 1, 3]", "None"], 0, "reverse=True で<b>降順</b>。sort() の戻り値は None ですが、ここでは a を表示しています。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`print([(x, x ** 2) for x in range(3)][-1])`, ["(2, 4)", "(3, 9)", "[(2, 4)]", "4"], 0, "内包表記で [(0, 0), (1, 1), (2, 4)] を作り、[-1] で<b>最後の要素</b>を取り出しています。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`a = list(range(6))
+del a[1:4]
+print(a)`, ["[0, 4, 5]", "[0, 5]", "[4, 5]", "[0, 1, 4, 5]"], 0, "インデックス1〜3（1, 2, 3）を<b>削除</b>します。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`t = 'a', 'b'
+x, y = t
+print(y + x)`, ["ba", "ab", "('b', 'a')", "TypeError が発生する"], 0, "カンマでタプルを作り、<b>アンパック</b>で x='a', y='b' になります。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`d = dict([('a', 1), ('b', 2)])
+print(d['b'])`, ["2", "1", "('b', 2)", "KeyError が発生する"], 0, "dict() は<b>キーと値のペアの並び</b>から辞書を作れます。")),
+  P(7, Q("次のコードの出力はどれ？", String.raw`print((1, 2) == (1, 2.0), [1, 2] == (1, 2))`, ["True False", "False False", "True True", "False True"], 0, "1 と 1.0、2 と 2.0 は等しいので1つ目は True。<b>リストとタプルは型が違う</b>ので等しくなりません。")),
+  P(8, Q("sys.path について正しいものはどれ？", null, ["通常のリストなので、プログラムの中で append などを使って変更できる", "読み取り専用で、変更するには再インストールが必要", "環境変数 PYTHONPATH と常に同じ内容になる", "組み込みモジュールの名前の一覧である"], 0, "sys.path は<b>ふつうのリスト</b>です。sys.path.append('/ufs/guido/lib/python') のように追加できます。")),
+  P(8, Q("sound/effects/__init__.py に __all__ が定義されていない状態で from sound.effects import * を実行したときの説明として正しいものはどれ？", null, ["sound.effects パッケージ（__init__.py で定義された名前）を取り込むが、サブモジュールをすべて取り込むわけではない", "sound.effects 内のすべてのサブモジュールが取り込まれる", "ImportError が発生する", "何も取り込まれない"], 0, "__all__ がないとき、<b>サブモジュールを自動で全部 import することはしません</b>。")),
+  P(9, Q("次のコードの出力はどれ？", String.raw`print(repr('a'), str('a'))`, ["'a' a", "a a", "'a' 'a'", "a 'a'"], 0, "repr() は<b>クォート付き</b>、str() はそのままの文字です。")),
+  P(9, Q("次のコードの出力はどれ？", String.raw`import json
+print(json.dumps([1, 'simple', 'list']))`, ["[1, \"simple\", \"list\"]", "[1, 'simple', 'list']", "['1', 'simple', 'list']", "1 simple list"], 0, "JSON では文字列を<b>ダブルクォート</b>で囲みます。")),
+  P(10, Q("次のコードの出力はどれ？（Python 3.11 以降）", String.raw`try:
+    raise TypeError('bad type')
+except Exception as e:
+    e.add_note('追加情報')
+    print(e.__notes__)`, ["['追加情報']", "追加情報", "bad type", "AttributeError が発生する"], 0, "add_note() で付けたメモは<b>__notes__ のリスト</b>に入ります。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`class MyError(Exception):
+    pass
+
+try:
+    raise MyError('oops')
+except Exception as e:
+    print(isinstance(e, MyError), e)`, ["True oops", "False oops", "True MyError", "MyError が捕まらずに停止する"], 0, "MyError は Exception の子なので <b>except Exception で捕まえられます</b>。")),
+  P(10, Q("複数の例外をまとめて送出したいときに使う組み込みの例外クラスはどれ？（Python 3.11 以降）", null, ["ExceptionGroup", "MultipleError", "ExceptionList", "BaseException"], 0, "<b>ExceptionGroup</b> で例外のリストをまとめて送出し、except* で種類ごとに処理できます。")),
+  P(10, Q("次のコードの出力はどれ？", String.raw`for i in range(3):
+    try:
+        if i == 1:
+            break
+    finally:
+        print(i, end=' ')`, ["0 1 ", "0 ", "0 1 2 ", "1 "], 0, "break でループを抜けるときも、<b>finally は実行されます</b>。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`class Dog:
+    def __init__(self, name):
+        self.name = name
+        self.tricks = []
+
+d = Dog('a')
+e = Dog('b')
+d.tricks.append('x')
+print(len(e.tricks))`, ["0", "1", "2", "AttributeError が発生する"], 0, "tricks は __init__ の中で作る<b>インスタンス変数</b>なので、犬ごとに別々のリストです。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`class Reverse:
+    def __init__(self, data):
+        self.data = data
+        self.index = len(data)
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.index == 0:
+            raise StopIteration
+        self.index -= 1
+        return self.data[self.index]
+
+print(list(Reverse('abc')))`, ["['c', 'b', 'a']", "['a', 'b', 'c']", "'cba'", "StopIteration が発生する"], 0, "__iter__ と __next__ を持つ<b>イテレータ</b>です。StopIteration で終わりを知らせ、list() はそこで止まります。")),
+  P(11, Q("次のコードの出力はどれ？", String.raw`class A:
+    def who(self):
+        return 'A'
+
+class B:
+    def who(self):
+        return 'B'
+
+class C(A, B):
+    pass
+
+print(C().who())`, ["A", "B", "AB", "AttributeError が発生する"], 0, "多重継承では基本的に<b>左の基底クラスから</b>探します。")),
+  P(12, Q("次のコードの出力はどれ？", String.raw`import math
+print(math.floor(-2.5), math.ceil(2.1))`, ["-3 3", "-2 3", "-2 2", "-3 2"], 0, "floor は<b>小さい方</b>の整数、ceil は<b>大きい方</b>の整数です。")),
+  P(12, Q("データの圧縮や展開を扱うモジュールではないものはどれ？", null, ["textwrap", "zlib", "gzip", "zipfile"], 0, "<b>textwrap</b> は文章を指定幅で折り返すモジュールです。")),
+  P(12, Q("array モジュールの説明として正しいものはどれ？", null, ["同じ型の数値をコンパクトに格納するリストのようなオブジェクトを提供する", "多次元の行列計算を行う", "辞書をキーでソートしたまま保持する", "文字列を配列に分割する"], 0, "array('H', [4000, 10, 700]) のように<b>型コード</b>を指定し、省メモリで格納します。")),
+  P(12, Q("次のコードの出力はどれ？", String.raw`from decimal import Decimal
+print(Decimal('1.00') % Decimal('.10'))`, ["0.00", "0.09999999999999995", "0.1", "0"], 0, "Decimal は10進数で<b>正確に</b>計算します。float の 1.00 % 0.10 では誤差が出ます。")),
+  P(12, Q("requirements.txt に書かれたパッケージをまとめてインストールするコマンドはどれ？", null, ["python -m pip install -r requirements.txt", "python -m pip freeze requirements.txt", "python -m pip install requirements.txt", "python -m pip list -r requirements.txt"], 0, "<b>-r</b> オプションでファイルを指定します。freeze はリストを書き出す側です。")),
+]},
+];
+
 const LS_KEY = "py-kiso-30d-v1";
-const blank = () => ({ placement: null, units: {}, mocks: [], start: null, updatedAt: 0 });
+const blank = () => ({ placement: null, units: {}, mocks: [], past: {}, start: null, updatedAt: 0 });
 let state = blank();
 try { const raw = localStorage.getItem(LS_KEY); if (raw) state = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
 
@@ -1617,6 +2013,11 @@ function viewHome() {
     ${state.mocks.length ? `<div style="overflow-x:auto"><table class="hist"><thead><tr><th>日付</th><th>得点</th><th>正答率</th><th>判定</th><th>時間</th></tr></thead><tbody>${state.mocks.slice().reverse().map(m => `<tr><td>${fmtDate(m.date)}</td><td class="num">${m.score}/${m.total}</td><td class="num">${pct(m.score, m.total)}%</td><td><span class="chip ${m.score / m.total >= PASS_RATE ? "pass" : "fail"}">${m.score / m.total >= PASS_RATE ? "合格圏" : "あと一歩"}</span></td><td class="num">${Math.floor(m.sec / 60)}分${m.sec % 60}秒</td></tr>`).join("")}</tbody></table></div>` : `<p class="notice" style="margin:0">本番と同じ40問・60分。全単元から章ごとの出題比率に合わせてランダムに出題します。Day 28 と Day 30 に受けるのがおすすめです。</p>`}
   </section>
 
+  <section class="panel stack">
+    <div class="row" style="justify-content:space-between"><h2>過去問形式 問題集</h2><a class="btn primary" href="#past">問題集を開く</a></div>
+    <p class="notice" style="margin:0">本番と同じ章別配分・40問・60分の問題を3回分。単元テストや模擬試験とは別の新しい問題です。${PAST.map((p, i) => { const r = (state.past || {})[i + 1]; return `　${p.name}：${r ? `最高 ${r.best}/40` : "未受験"}`; }).join("")}</p>
+  </section>
+
   <section class="row" id="resetRow"><button class="btn small ghost" id="resetBtn">学習記録をすべて消去する</button></section>`;
   $app.innerHTML = html;
 
@@ -1817,14 +2218,130 @@ function viewMock() {
 }
 
 /* ============================================================
+   画面：過去問形式 問題集
+   ============================================================ */
+function viewPastList() {
+  const past = state.past || {};
+  $app.innerHTML = `<section class="stack">
+    <div class="crumbs"><a href="#">ホーム</a><span>›</span><span>問題集</span></div>
+    <span class="eyebrow">本番形式 40問 × 3回分</span><h1>過去問形式 問題集</h1>
+    <p class="lead">本番と同じ出題範囲・章別配分・4択で作ったオリジナル問題です。実際の試験問題は公開されていないため、出題傾向に合わせて作成しています。1回分は60分。間違えた問題だけを解き直すこともできます。</p>
+  </section>
+  <section class="units" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${PAST.map((p, i) => {
+    const n = i + 1, r = past[n];
+    const last = r && r.attempts[r.attempts.length - 1];
+    const ok = r && r.best / 40 >= PASS_RATE;
+    return `<div class="ucard">
+      <div class="head"><span class="no">40問 · 60分</span><span class="chip ${r ? (ok ? "pass" : "fail") : "todo"}">${r ? (ok ? "合格圏" : "あと一歩") : "未受験"}</span></div>
+      <b>${p.name}</b>
+      <span class="sub">${r ? `最高 ${r.best}/40（${pct(r.best, 40)}%）· 前回 ${last.score}/40 · ${r.attempts.length}回受験` : "まだ受けていません"}</span>
+      <div class="row"><a class="btn small primary" href="#past${n}">${r ? "もう一度受ける" : "受験する"}</a>${r && r.wrong.length ? `<a class="btn small" href="#past${n}-review">間違えた${r.wrong.length}問を解き直す</a>` : ""}</div>
+    </div>`;
+  }).join("")}</section>
+  <section class="panel stack">
+    <h3>おすすめの使い方</h3>
+    <ol style="margin:0;padding-left:1.3em;display:grid;gap:4px">
+      <li>全単元の小テストに合格してから、第1回を時間を計って解く</li>
+      <li>採点後、解説を読んで「間違えた問題を解き直す」で全問正解するまで繰り返す</li>
+      <li>数日あけて第2回・第3回へ。3回とも70%（28問）以上なら本番の準備はほぼ完了</li>
+    </ol>
+  </section>`;
+}
+
+function viewPast(n, review) {
+  const set = PAST[n - 1]; if (!set) return viewPastList();
+  const rec = (state.past || {})[n];
+  if (review && !(rec && rec.wrong.length)) return viewPastList();
+  const kind = review ? "pastReview" : "past";
+  if (!session || session.kind !== kind || session.setNo !== n) {
+    const idx = review ? rec.wrong.slice() : set.qs.map((_, i) => i);
+    session = { kind, setNo: n, idx, items: buildItems(idx.map(i => ({ q: set.qs[i], unit: set.qs[i].unit }))), answers: [], graded: false, startedAt: Date.now() };
+  }
+  const s = session;
+  let html = `<section class="stack">
+    <div class="crumbs"><a href="#">ホーム</a><span>›</span><a href="#past">問題集</a><span>›</span><span>${set.name}${review ? "（解き直し）" : ""}</span></div>
+    <h1>${set.name}${review ? "　間違えた問題の解き直し" : ""}</h1>
+    ${review ? `<p class="lead">前回間違えた ${s.items.length} 問です。時間制限はありません。</p>` : ""}
+  </section>`;
+  if (s.graded) {
+    const r = s.result;
+    if (review) {
+      html += `<section class="result ${r.score === r.total ? "pass" : "fail"}">
+        <div class="big">${r.score}<small> / ${r.total}問</small></div>
+        <p>${r.score === r.total ? "全問正解です。この回の弱点は克服できました。" : `まだ ${r.total - r.score} 問残っています。解説を読んでから、もう一度解き直しましょう。`}</p>
+        <div class="row">${r.score < r.total ? `<button class="btn primary" id="again">残りを解き直す</button>` : ""}<a class="btn" href="#past">問題集に戻る</a></div>
+      </section>`;
+    } else {
+      const ok = r.score / r.total >= PASS_RATE;
+      const weak = Object.entries(r.byUnit).filter(([, b]) => b[0] / b[1] < 0.7).map(([id]) => +id);
+      html += `<section class="result ${ok ? "pass" : "fail"}">
+        <div class="big">${r.score}<small> / ${r.total}問（${pct(r.score, r.total)}%）</small></div>
+        <p><b>${ok ? "合格ライン（70%）を超えました。" : `合格ラインまであと ${Math.ceil(r.total * PASS_RATE) - r.score} 問です。`}</b>　所要時間 ${Math.floor(s.sec / 60)}分${s.sec % 60}秒</p>
+        ${weak.length ? `<p>正答率70%未満の単元：${weak.map(id => `<a href="#u${id}">単元${id} ${esc(UNIT[id].title)}</a>`).join("、")}</p>` : `<p>すべての単元で70%以上取れています。</p>`}
+        <div class="minibars">${UNITS.map(u => { const b = r.byUnit[u.id] || [0, 1]; return `<div><em>${u.id}. ${esc(u.title.split("（")[0])}</em><span class="bar"><i class="${b[0] / b[1] >= 0.7 ? "ok" : "ng"}" style="width:${b[0] / b[1] * 100}%"></i></span><code>${b[0]}/${b[1]}</code></div>`; }).join("")}</div>
+        <div class="row">${r.score < r.total ? `<a class="btn primary" href="#past${n}-review">間違えた${r.total - r.score}問を解き直す</a>` : ""}<a class="btn" href="#past">問題集に戻る</a></div>
+      </section>`;
+    }
+  }
+  html += quizHTML(s.items, s.graded, s.answers);
+  if (!s.graded) html += `<div class="submitbar">${review ? "" : `<span class="timer" id="timer">60:00</span>`}<span class="meta" id="answered"></span><span class="row" id="submitWrap"><button class="btn primary" id="submit">提出して採点</button></span></div>`;
+  $app.innerHTML = html;
+
+  if (!s.graded) {
+    bindQuiz(); updateCount();
+    const finish = () => {
+      clearInterval(tick); tick = null;
+      s.sec = Math.min(MOCK_MIN * 60, Math.round((Date.now() - s.startedAt) / 1000));
+      const r = grade(); s.result = r;
+      state.past = state.past || {};
+      const prev = state.past[n] || { best: 0, attempts: [], wrong: [] };
+      const wrongNow = s.idx.filter((qi, k) => s.answers[k] !== set.qs[qi].a);
+      if (review) {
+        prev.wrong = wrongNow;
+      } else {
+        prev.best = Math.max(prev.best, r.score);
+        prev.attempts.push({ score: r.score, total: r.total, date: todayISO(), sec: s.sec });
+        prev.wrong = wrongNow;
+      }
+      state.past[n] = prev;
+      save(); viewPast(n, review); window.scrollTo(0, 0);
+    };
+    if (!review) {
+      const upd = () => {
+        const left = MOCK_MIN * 60 - Math.floor((Date.now() - s.startedAt) / 1000);
+        const el = document.getElementById("timer"); if (!el) { clearInterval(tick); tick = null; return; }
+        if (left <= 0) return finish();
+        el.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+        el.classList.toggle("low", left <= 300);
+      };
+      clearInterval(tick); tick = setInterval(upd, 1000); upd();
+    }
+    document.getElementById("submit").onclick = () => {
+      const blankN = s.items.filter((_, k) => s.answers[k] === undefined).length;
+      if (blankN) {
+        const w = document.getElementById("submitWrap");
+        w.innerHTML = `<span class="meta">未回答が ${blankN} 問あります。</span><button class="btn small primary" id="sure">このまま提出</button><button class="btn small ghost" id="back">戻る</button>`;
+        document.getElementById("sure").onclick = finish;
+        document.getElementById("back").onclick = () => { w.innerHTML = `<button class="btn primary" id="submit2">提出して採点</button>`; document.getElementById("submit2").onclick = finish; };
+      } else finish();
+    };
+  } else {
+    const ag = document.getElementById("again");
+    if (ag) ag.onclick = () => { session = null; viewPast(n, true); window.scrollTo(0, 0); };
+  }
+}
+
+/* ============================================================
    ルーティング
    ============================================================ */
 function route() {
   const h = location.hash.replace("#", "");
-  if (tick && h !== "mock") { clearInterval(tick); tick = null; }
+  if (tick && h !== "mock" && !/^past\d$/.test(h)) { clearInterval(tick); tick = null; }
   if (h === "placement") viewPlacement();
   else if (/^u\d+$/.test(h)) viewUnit(+h.slice(1));
   else if (h === "mock") viewMock();
+  else if (h === "past") viewPastList();
+  else if (/^past\d(-review)?$/.test(h)) viewPast(+h[4], h.endsWith("-review"));
   else viewHome();
 }
 let lastHash = location.hash;
